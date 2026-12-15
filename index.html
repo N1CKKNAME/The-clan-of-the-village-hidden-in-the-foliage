@@ -23,7 +23,7 @@
     opacity: 0.22;
     pointer-events: none;
   }
-  /* падающие листья — отдельный канвас поверх символа, но под контентом */
+  /* падающие листья */
   #leaves {
     position: fixed;
     inset: 0;
@@ -36,12 +36,12 @@
     bottom: 0;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.55;
+    opacity: 0.6;
     height: 100vh;
     width: auto;
   }
   .sakura-left { left: 0; }
-  .sakura-right { right: 0; transform: scaleX(-1); }
+  .sakura-right { right: 0; }
 
   .content {
     position: relative;
@@ -205,78 +205,133 @@
 <!-- падающие листья -->
 <canvas id="leaves"></canvas>
 
-<!-- деревья сакуры по бокам -->
-<svg class="sakura-left" viewBox="0 0 300 800" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg">
+<!-- левое дерево сакуры -->
+<svg class="sakura-left" viewBox="0 0 400 900" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="trunkL" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2a1a0a"/>
+    <linearGradient id="barkL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4a2a12"/>
+      <stop offset="40%" stop-color="#2a1608"/>
       <stop offset="100%" stop-color="#0a0500"/>
     </linearGradient>
+    <radialGradient id="bloomL" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe0ef"/>
+      <stop offset="60%" stop-color="#ff9ec4"/>
+      <stop offset="100%" stop-color="#c44a7a"/>
+    </radialGradient>
+    <radialGradient id="bloomL2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff0f7"/>
+      <stop offset="70%" stop-color="#ffb8d4"/>
+      <stop offset="100%" stop-color="#d0608a"/>
+    </radialGradient>
   </defs>
-  <!-- ствол -->
-  <path d="M40 800 Q60 600 80 480 Q95 380 70 260 Q60 200 30 160 L45 150 Q80 200 95 260 Q120 380 110 480 Q100 600 120 800 Z" fill="url(#trunkL)"/>
-  <!-- ветви -->
-  <path d="M80 480 Q140 420 200 400 Q240 390 260 350 L268 358 Q240 405 200 420 Q140 445 95 500 Z" fill="url(#trunkL)"/>
-  <path d="M70 260 Q10 240 -10 200 L0 190 Q30 220 75 245 Z" fill="url(#trunkL)"/>
-  <path d="M95 260 Q150 230 190 200 Q210 190 220 160 L230 168 Q210 205 190 220 Q150 250 100 280 Z" fill="url(#trunkL)"/>
-  <!-- крона: розовые кластеры -->
-  <g fill="#ff9ec4" opacity="0.9">
-    <circle cx="40" cy="160" r="55"/>
-    <circle cx="90" cy="120" r="65"/>
-    <circle cx="150" cy="150" r="60"/>
-    <circle cx="200" cy="180" r="55"/>
-    <circle cx="240" cy="150" r="45"/>
-    <circle cx="120" cy="70" r="50"/>
-    <circle cx="60" cy="80" r="45"/>
-    <circle cx="180" cy="90" r="48"/>
+  <path d="M60 900 Q75 720 90 580 Q100 470 80 340 Q72 270 45 210 L62 200 Q92 260 105 340 Q128 470 118 580 Q108 720 140 900 Z" fill="url(#barkL)"/>
+  <path d="M70 620 Q78 600 72 560" stroke="#1a0d04" stroke-width="4" fill="none" opacity="0.7"/>
+  <path d="M92 700 Q100 670 94 630" stroke="#1a0d04" stroke-width="4" fill="none" opacity="0.7"/>
+  <path d="M85 480 Q92 450 86 410" stroke="#1a0d04" stroke-width="3" fill="none" opacity="0.6"/>
+  <path d="M90 580 Q170 500 240 470 Q290 450 320 400 L330 410 Q295 465 245 490 Q175 520 108 610 Z" fill="url(#barkL)"/>
+  <path d="M80 340 Q10 310 -20 260 L-8 248 Q28 290 88 320 Z" fill="url(#barkL)"/>
+  <path d="M105 340 Q180 300 230 250 Q255 225 270 190 L282 200 Q262 240 235 268 Q185 318 118 362 Z" fill="url(#barkL)"/>
+  <path d="M240 470 Q300 430 340 380 Q355 360 360 330 L372 340 Q365 380 350 405 Q310 455 250 490 Z" fill="url(#barkL)"/>
+  <path d="M270 190 Q300 230 310 300" stroke="#3a1e0c" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M310 300 Q320 360 300 420" stroke="#3a1e0c" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g fill="#c44a7a" opacity="0.75">
+    <circle cx="40" cy="200" r="70"/>
+    <circle cx="110" cy="150" r="85"/>
+    <circle cx="190" cy="170" r="80"/>
+    <circle cx="250" cy="210" r="72"/>
+    <circle cx="310" cy="160" r="60"/>
+    <circle cx="150" cy="90" r="65"/>
+    <circle cx="70" cy="100" r="58"/>
+    <circle cx="230" cy="110" r="62"/>
+    <circle cx="340" cy="300" r="45"/>
   </g>
-  <g fill="#ffd1e3" opacity="0.85">
-    <circle cx="55" cy="140" r="35"/>
-    <circle cx="105" cy="100" r="38"/>
-    <circle cx="160" cy="130" r="36"/>
-    <circle cx="210" cy="160" r="30"/>
-    <circle cx="130" cy="60" r="28"/>
+  <g fill="url(#bloomL)" opacity="0.9">
+    <circle cx="55" cy="180" r="50"/>
+    <circle cx="125" cy="130" r="58"/>
+    <circle cx="200" cy="150" r="55"/>
+    <circle cx="265" cy="190" r="48"/>
+    <circle cx="150" cy="75" r="42"/>
+    <circle cx="80" cy="85" r="38"/>
+    <circle cx="240" cy="95" r="40"/>
   </g>
-  <!-- отдельные лепестки на ветру -->
-  <g fill="#ff9ec4" opacity="0.8">
-    <ellipse cx="150" cy="220" rx="6" ry="10" transform="rotate(30 150 220)"/>
-    <ellipse cx="220" cy="240" rx="5" ry="9" transform="rotate(-20 220 240)"/>
-    <ellipse cx="80" cy="210" rx="5" ry="8" transform="rotate(50 80 210)"/>
+  <g fill="url(#bloomL2)" opacity="0.85">
+    <circle cx="70" cy="165" r="28"/>
+    <circle cx="140" cy="115" r="32"/>
+    <circle cx="210" cy="135" r="30"/>
+    <circle cx="275" cy="175" r="24"/>
+    <circle cx="160" cy="60" r="20"/>
+  </g>
+  <g fill="#ff9ec4" opacity="0.85">
+    <ellipse cx="300" cy="400" rx="6" ry="11" transform="rotate(25 300 400)"/>
+    <ellipse cx="315" cy="360" rx="5" ry="9" transform="rotate(-15 315 360)"/>
+    <ellipse cx="280" cy="430" rx="5" ry="8" transform="rotate(40 280 430)"/>
+    <ellipse cx="200" cy="240" rx="6" ry="10" transform="rotate(-30 200 240)"/>
+    <ellipse cx="120" cy="230" rx="5" ry="9" transform="rotate(20 120 230)"/>
   </g>
 </svg>
 
-<svg class="sakura-right" viewBox="0 0 300 800" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg">
+<!-- правое дерево сакуры -->
+<svg class="sakura-right" viewBox="0 0 400 900" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="trunkR" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2a1a0a"/>
+    <linearGradient id="barkR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4a2a12"/>
+      <stop offset="40%" stop-color="#2a1608"/>
       <stop offset="100%" stop-color="#0a0500"/>
     </linearGradient>
+    <radialGradient id="bloomR" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe0ef"/>
+      <stop offset="60%" stop-color="#ff9ec4"/>
+      <stop offset="100%" stop-color="#c44a7a"/>
+    </radialGradient>
+    <radialGradient id="bloomR2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff0f7"/>
+      <stop offset="70%" stop-color="#ffb8d4"/>
+      <stop offset="100%" stop-color="#d0608a"/>
+    </radialGradient>
   </defs>
-  <path d="M40 800 Q60 600 80 480 Q95 380 70 260 Q60 200 30 160 L45 150 Q80 200 95 260 Q120 380 110 480 Q100 600 120 800 Z" fill="url(#trunkR)"/>
-  <path d="M80 480 Q140 420 200 400 Q240 390 260 350 L268 358 Q240 405 200 420 Q140 445 95 500 Z" fill="url(#trunkR)"/>
-  <path d="M70 260 Q10 240 -10 200 L0 190 Q30 220 75 245 Z" fill="url(#trunkR)"/>
-  <path d="M95 260 Q150 230 190 200 Q210 190 220 160 L230 168 Q210 205 190 220 Q150 250 100 280 Z" fill="url(#trunkR)"/>
-  <g fill="#ff9ec4" opacity="0.9">
-    <circle cx="40" cy="160" r="55"/>
-    <circle cx="90" cy="120" r="65"/>
-    <circle cx="150" cy="150" r="60"/>
-    <circle cx="200" cy="180" r="55"/>
-    <circle cx="240" cy="150" r="45"/>
-    <circle cx="120" cy="70" r="50"/>
-    <circle cx="60" cy="80" r="45"/>
-    <circle cx="180" cy="90" r="48"/>
+  <path d="M60 900 Q75 720 90 580 Q100 470 80 340 Q72 270 45 210 L62 200 Q92 260 105 340 Q128 470 118 580 Q108 720 140 900 Z" fill="url(#barkR)"/>
+  <path d="M70 620 Q78 600 72 560" stroke="#1a0d04" stroke-width="4" fill="none" opacity="0.7"/>
+  <path d="M92 700 Q100 670 94 630" stroke="#1a0d04" stroke-width="4" fill="none" opacity="0.7"/>
+  <path d="M85 480 Q92 450 86 410" stroke="#1a0d04" stroke-width="3" fill="none" opacity="0.6"/>
+  <path d="M90 580 Q170 500 240 470 Q290 450 320 400 L330 410 Q295 465 245 490 Q175 520 108 610 Z" fill="url(#barkR)"/>
+  <path d="M80 340 Q10 310 -20 260 L-8 248 Q28 290 88 320 Z" fill="url(#barkR)"/>
+  <path d="M105 340 Q180 300 230 250 Q255 225 270 190 L282 200 Q262 240 235 268 Q185 318 118 362 Z" fill="url(#barkR)"/>
+  <path d="M240 470 Q300 430 340 380 Q355 360 360 330 L372 340 Q365 380 350 405 Q310 455 250 490 Z" fill="url(#barkR)"/>
+  <path d="M270 190 Q300 230 310 300" stroke="#3a1e0c" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M310 300 Q320 360 300 420" stroke="#3a1e0c" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g fill="#c44a7a" opacity="0.75">
+    <circle cx="40" cy="200" r="70"/>
+    <circle cx="110" cy="150" r="85"/>
+    <circle cx="190" cy="170" r="80"/>
+    <circle cx="250" cy="210" r="72"/>
+    <circle cx="310" cy="160" r="60"/>
+    <circle cx="150" cy="90" r="65"/>
+    <circle cx="70" cy="100" r="58"/>
+    <circle cx="230" cy="110" r="62"/>
+    <circle cx="340" cy="300" r="45"/>
   </g>
-  <g fill="#ffd1e3" opacity="0.85">
-    <circle cx="55" cy="140" r="35"/>
-    <circle cx="105" cy="100" r="38"/>
-    <circle cx="160" cy="130" r="36"/>
-    <circle cx="210" cy="160" r="30"/>
-    <circle cx="130" cy="60" r="28"/>
+  <g fill="url(#bloomR)" opacity="0.9">
+    <circle cx="55" cy="180" r="50"/>
+    <circle cx="125" cy="130" r="58"/>
+    <circle cx="200" cy="150" r="55"/>
+    <circle cx="265" cy="190" r="48"/>
+    <circle cx="150" cy="75" r="42"/>
+    <circle cx="80" cy="85" r="38"/>
+    <circle cx="240" cy="95" r="40"/>
   </g>
-  <g fill="#ff9ec4" opacity="0.8">
-    <ellipse cx="150" cy="220" rx="6" ry="10" transform="rotate(30 150 220)"/>
-    <ellipse cx="220" cy="240" rx="5" ry="9" transform="rotate(-20 220 240)"/>
-    <ellipse cx="80" cy="210" rx="5" ry="8" transform="rotate(50 80 210)"/>
+  <g fill="url(#bloomR2)" opacity="0.85">
+    <circle cx="70" cy="165" r="28"/>
+    <circle cx="140" cy="115" r="32"/>
+    <circle cx="210" cy="135" r="30"/>
+    <circle cx="275" cy="175" r="24"/>
+    <circle cx="160" cy="60" r="20"/>
+  </g>
+  <g fill="#ff9ec4" opacity="0.85">
+    <ellipse cx="300" cy="400" rx="6" ry="11" transform="rotate(25 300 400)"/>
+    <ellipse cx="315" cy="360" rx="5" ry="9" transform="rotate(-15 315 360)"/>
+    <ellipse cx="280" cy="430" rx="5" ry="8" transform="rotate(40 280 430)"/>
+    <ellipse cx="200" cy="240" rx="6" ry="10" transform="rotate(-30 200 240)"/>
+    <ellipse cx="120" cy="230" rx="5" ry="9" transform="rotate(20 120 230)"/>
   </g>
 </svg>
 
@@ -439,7 +494,6 @@ function drawKonoha() {
   kctx.translate(cx, cy);
   kctx.rotate(angle);
 
-  // внешний круг с градиентом
   const grad = kctx.createRadialGradient(0, 0, R * 0.1, 0, 0, R);
   grad.addColorStop(0, 'rgba(70, 220, 90, 0.95)');
   grad.addColorStop(0.7, 'rgba(25, 140, 45, 0.9)');
@@ -449,21 +503,18 @@ function drawKonoha() {
   kctx.arc(0, 0, R, 0, Math.PI * 2);
   kctx.fill();
 
-  // чёткое тёмное кольцо
   kctx.strokeStyle = '#021a06';
   kctx.lineWidth = R * 0.07;
   kctx.beginPath();
   kctx.arc(0, 0, R, 0, Math.PI * 2);
   kctx.stroke();
 
-  // внутренний круг
   kctx.strokeStyle = 'rgba(200, 255, 200, 0.55)';
   kctx.lineWidth = R * 0.025;
   kctx.beginPath();
   kctx.arc(0, 0, R * 0.66, 0, Math.PI * 2);
   kctx.stroke();
 
-  // спираль-лист Конохи — чётче, с завитком
   kctx.strokeStyle = 'rgba(235, 255, 235, 0.9)';
   kctx.lineWidth = R * 0.055;
   kctx.lineCap = 'round';
@@ -477,13 +528,11 @@ function drawKonoha() {
   }
   kctx.stroke();
 
-  // хвостик листа от центра
   kctx.beginPath();
   kctx.moveTo(0, 0);
   kctx.lineTo(-R * 0.28, R * 0.28);
   kctx.stroke();
 
-  // маленькая точка в центре
   kctx.fillStyle = 'rgba(235, 255, 235, 0.9)';
   kctx.beginPath();
   kctx.arc(0, 0, R * 0.04, 0, Math.PI * 2);
@@ -535,11 +584,9 @@ function drawLeaf(l) {
   lctx.rotate(l.rot);
   lctx.globalAlpha = l.opacity;
   lctx.fillStyle = l.color;
-  // форма листа: два полукруга
   lctx.beginPath();
   lctx.ellipse(0, 0, l.size, l.size * 0.45, 0, 0, Math.PI * 2);
   lctx.fill();
-  // прожилка
   lctx.strokeStyle = 'rgba(0,0,0,0.25)';
   lctx.lineWidth = 1;
   lctx.beginPath();

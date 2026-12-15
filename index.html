@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The clan of the village hidden in the foliage</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a1a0a;
+    color: #e0f0e0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 30px 20px;
+    overflow-x: hidden;
+    position: relative;
+  }
+  /* фон: символ Конохи + листья */
+  #konoha {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.22;
+    pointer-events: none;
+  }
+  /* падающие листья — отдельный канвас поверх символа, но под контентом */
+  #leaves {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  /* деревья сакуры по бокам */
+  .sakura-left, .sakura-right {
+    position: fixed;
+    bottom: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.55;
+    height: 100vh;
+    width: auto;
+  }
+  .sakura-left { left: 0; }
+  .sakura-right { right: 0; transform: scaleX(-1); }
+
+  .content {
+    position: relative;
+    z-index: 2;
+  }
+  h1 {
+    text-align: center;
+    font-size: clamp(28px, 5vw, 48px);
+    margin-bottom: 8px;
+    letter-spacing: 3px;
+    color: #2ecc40;
+    text-shadow: 0 0 20px #1a8a1a, 0 0 40px #0d5a0d, 0 0 80px #063a06;
+    animation: glow 3s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%, 100% { text-shadow: 0 0 20px #1a8a1a, 0 0 40px #0d5a0d; }
+    50% { text-shadow: 0 0 30px #2ecc40, 0 0 70px #1a8a1a, 0 0 110px #0d5a0d; }
+  }
+  .subtitle {
+    text-align: center;
+    color: #1a8a1a;
+    margin-bottom: 30px;
+    font-size: 14px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+  .tab {
+    padding: 12px 28px;
+    background: #0d1f0d;
+    border: 1px solid #1a4a1a;
+    border-radius: 4px;
+    color: #80c080;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.2s;
+    user-select: none;
+    letter-spacing: 1px;
+    position: relative;
+  }
+  .tab:hover { border-color: #2ecc40; color: #fff; box-shadow: 0 0 15px #1a8a1a; }
+  .tab.active {
+    background: linear-gradient(135deg, #1a6a1a, #2ecc40);
+    color: #fff;
+    border-color: #2ecc40;
+    box-shadow: 0 0 25px rgba(46, 204, 64, 0.6), inset 0 0 10px rgba(255,255,255,0.1);
+    text-shadow: 0 0 8px #fff;
+  }
+  .panel {
+    display: none;
+    max-width: 900px;
+    margin: 0 auto;
+    background: rgba(5, 20, 5, 0.85);
+    border: 1px solid #1a4a1a;
+    border-left: 4px solid #2ecc40;
+    border-radius: 6px;
+    padding: 30px;
+    animation: fade 0.3s ease;
+    box-shadow: 0 0 40px rgba(26, 138, 26, 0.3);
+    backdrop-filter: blur(3px);
+  }
+  .panel.active { display: block; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .panel h2 {
+    font-size: 28px;
+    margin-bottom: 6px;
+    color: #2ecc40;
+    text-shadow: 0 0 12px #1a8a1a;
+    letter-spacing: 2px;
+  }
+  .panel .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #0d2a0d;
+    border: 1px solid #1a6a1a;
+    border-radius: 2px;
+    font-size: 12px;
+    color: #66dd66;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .panel p {
+    line-height: 1.7;
+    color: #b0d0b0;
+    margin-bottom: 20px;
+  }
+  .rank {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 10px 20px;
+    background: rgba(10, 40, 10, 0.9);
+    border: 1px solid #2ecc40;
+    border-radius: 4px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #2ecc40;
+    text-shadow: 0 0 10px #1a8a1a;
+    letter-spacing: 1px;
+  }
+  .rank small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: #6a9a6a;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .gallery img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #1a4a1a;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    filter: contrast(1.1) saturate(1.1);
+  }
+  .gallery img:hover {
+    transform: scale(1.04);
+    border-color: #2ecc40;
+    box-shadow: 0 0 20px rgba(46, 204, 64, 0.6);
+  }
+  .placeholder {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    border: 1px dashed #1a4a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2a6a2a;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  @media (max-width: 700px) {
+    .sakura-left, .sakura-right { opacity: 0.25; }
+  }
+</style>
+</head>
+<body>
+
+<!-- фон: символ Конохи -->
+<canvas id="konoha"></canvas>
+<!-- падающие листья -->
+<canvas id="leaves"></canvas>
+
+<!-- деревья сакуры по бокам -->
+<svg class="sakura-left" viewBox="0 0 300 800" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="trunkL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a1a0a"/>
+      <stop offset="100%" stop-color="#0a0500"/>
+    </linearGradient>
+  </defs>
+  <!-- ствол -->
+  <path d="M40 800 Q60 600 80 480 Q95 380 70 260 Q60 200 30 160 L45 150 Q80 200 95 260 Q120 380 110 480 Q100 600 120 800 Z" fill="url(#trunkL)"/>
+  <!-- ветви -->
+  <path d="M80 480 Q140 420 200 400 Q240 390 260 350 L268 358 Q240 405 200 420 Q140 445 95 500 Z" fill="url(#trunkL)"/>
+  <path d="M70 260 Q10 240 -10 200 L0 190 Q30 220 75 245 Z" fill="url(#trunkL)"/>
+  <path d="M95 260 Q150 230 190 200 Q210 190 220 160 L230 168 Q210 205 190 220 Q150 250 100 280 Z" fill="url(#trunkL)"/>
+  <!-- крона: розовые кластеры -->
+  <g fill="#ff9ec4" opacity="0.9">
+    <circle cx="40" cy="160" r="55"/>
+    <circle cx="90" cy="120" r="65"/>
+    <circle cx="150" cy="150" r="60"/>
+    <circle cx="200" cy="180" r="55"/>
+    <circle cx="240" cy="150" r="45"/>
+    <circle cx="120" cy="70" r="50"/>
+    <circle cx="60" cy="80" r="45"/>
+    <circle cx="180" cy="90" r="48"/>
+  </g>
+  <g fill="#ffd1e3" opacity="0.85">
+    <circle cx="55" cy="140" r="35"/>
+    <circle cx="105" cy="100" r="38"/>
+    <circle cx="160" cy="130" r="36"/>
+    <circle cx="210" cy="160" r="30"/>
+    <circle cx="130" cy="60" r="28"/>
+  </g>
+  <!-- отдельные лепестки на ветру -->
+  <g fill="#ff9ec4" opacity="0.8">
+    <ellipse cx="150" cy="220" rx="6" ry="10" transform="rotate(30 150 220)"/>
+    <ellipse cx="220" cy="240" rx="5" ry="9" transform="rotate(-20 220 240)"/>
+    <ellipse cx="80" cy="210" rx="5" ry="8" transform="rotate(50 80 210)"/>
+  </g>
+</svg>
+
+<svg class="sakura-right" viewBox="0 0 300 800" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="trunkR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a1a0a"/>
+      <stop offset="100%" stop-color="#0a0500"/>
+    </linearGradient>
+  </defs>
+  <path d="M40 800 Q60 600 80 480 Q95 380 70 260 Q60 200 30 160 L45 150 Q80 200 95 260 Q120 380 110 480 Q100 600 120 800 Z" fill="url(#trunkR)"/>
+  <path d="M80 480 Q140 420 200 400 Q240 390 260 350 L268 358 Q240 405 200 420 Q140 445 95 500 Z" fill="url(#trunkR)"/>
+  <path d="M70 260 Q10 240 -10 200 L0 190 Q30 220 75 245 Z" fill="url(#trunkR)"/>
+  <path d="M95 260 Q150 230 190 200 Q210 190 220 160 L230 168 Q210 205 190 220 Q150 250 100 280 Z" fill="url(#trunkR)"/>
+  <g fill="#ff9ec4" opacity="0.9">
+    <circle cx="40" cy="160" r="55"/>
+    <circle cx="90" cy="120" r="65"/>
+    <circle cx="150" cy="150" r="60"/>
+    <circle cx="200" cy="180" r="55"/>
+    <circle cx="240" cy="150" r="45"/>
+    <circle cx="120" cy="70" r="50"/>
+    <circle cx="60" cy="80" r="45"/>
+    <circle cx="180" cy="90" r="48"/>
+  </g>
+  <g fill="#ffd1e3" opacity="0.85">
+    <circle cx="55" cy="140" r="35"/>
+    <circle cx="105" cy="100" r="38"/>
+    <circle cx="160" cy="130" r="36"/>
+    <circle cx="210" cy="160" r="30"/>
+    <circle cx="130" cy="60" r="28"/>
+  </g>
+  <g fill="#ff9ec4" opacity="0.8">
+    <ellipse cx="150" cy="220" rx="6" ry="10" transform="rotate(30 150 220)"/>
+    <ellipse cx="220" cy="240" rx="5" ry="9" transform="rotate(-20 220 240)"/>
+    <ellipse cx="80" cy="210" rx="5" ry="8" transform="rotate(50 80 210)"/>
+  </g>
+</svg>
+
+<div class="content">
+  <h1>The clan of the village hidden in the foliage</h1>
+  <div class="subtitle">clan members</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+</div>
+
+<script>
+// --- ДАННЫЕ О ДРУЗЬЯХ ---
+const friends = [
+  {
+    name: "SADOVNIK",
+    tag: "SAD SADOVNIK",
+    bio: "HUESOS",
+    photos: ["ruslan1.png.png"],
+    accountId: null
+  },
+  {
+    name: "ARTEM UCHIHA",
+    tag: "ITACHI",
+    bio: "MISTER A",
+    photos: ["artem1.jpg.jpg", "artem2.jpg.jpg"],
+    accountId: 1203086664
+  },
+  {
+    name: "MS_DOZDIK",
+    tag: "ms_dozdik",
+    bio: "io",
+    photos: ["nazar1.png.png"],
+    accountId: null
+  },
+  {
+    name: "ZEKAHUB",
+    tag: "Z",
+    bio: "МРАЧНЫЙ ТИП, ЛЮБИТ ПАРКУР",
+    photos: ["dima1.png.png"],
+    accountId: null
+  },
+  {
+    name: "УЁБАК ИЛЬЯ",
+    tag: "СЕЛО",
+    bio: "ЕГО МАТЬ ЕБАЛ ВЕСЬ МИР",
+    photos: ["ilya1.png.png"],
+    accountId: null
+  },
+];
+
+// --- РЕНДЕР ВКЛАДОК ---
+const tabsEl = document.getElementById('tabs');
+const panelsEl = document.getElementById('panels');
+
+friends.forEach((f, i) => {
+  const tab = document.createElement('div');
+  tab.className = 'tab' + (i === 0 ? ' active' : '');
+  tab.textContent = f.name;
+  tab.dataset.index = i;
+  tab.onclick = () => selectTab(i);
+  tabsEl.appendChild(tab);
+
+  const panel = document.createElement('div');
+  panel.className = 'panel' + (i === 0 ? ' active' : '');
+  panel.id = 'panel-' + i;
+
+  const photosHtml = f.photos.length
+    ? f.photos.map(src => `<img src="${src}" alt="${f.name}" onerror="this.outerHTML='<div class=\\'placeholder\\'>нет фото</div>'">`).join('')
+    : `<div class="placeholder">фото пока нет</div>`;
+
+  panel.innerHTML = `
+    <h2>${f.name}</h2>
+    <div class="tag">${f.tag}</div>
+    <div class="rank" id="rank-${i}">Ранг: загрузка...</div>
+    <p>${f.bio}</p>
+    <div class="gallery">${photosHtml}</div>
+  `;
+  panelsEl.appendChild(panel);
+});
+
+function selectTab(index) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', i === index);
+  });
+  document.querySelectorAll('.panel').forEach((p, i) => {
+    p.classList.toggle('active', i === index);
+  });
+  history.replaceState(null, '', '#friend-' + index);
+}
+
+const hash = location.hash.match(/#friend-(\d+)/);
+if (hash && friends[Number(hash[1])]) selectTab(Number(hash[1]));
+
+// --- РАНГ С OPENDOTA ---
+const RANKS = {
+  11: 'Herald', 12: 'Herald', 13: 'Herald', 14: 'Herald', 15: 'Herald',
+  21: 'Guardian', 22: 'Guardian', 23: 'Guardian', 24: 'Guardian', 25: 'Guardian',
+  31: 'Crusader', 32: 'Crusader', 33: 'Crusader', 34: 'Crusader', 35: 'Crusader',
+  41: 'Archon', 42: 'Archon', 43: 'Archon', 44: 'Archon', 45: 'Archon',
+  51: 'Legend', 52: 'Legend', 53: 'Legend', 54: 'Legend', 55: 'Legend',
+  61: 'Ancient', 62: 'Ancient', 63: 'Ancient', 64: 'Ancient', 65: 'Ancient',
+  71: 'Divine', 72: 'Divine', 73: 'Divine', 74: 'Divine', 75: 'Divine',
+  80: 'Immortal'
+};
+
+function rankName(tier) {
+  if (!tier) return null;
+  const base = RANKS[tier];
+  if (!base) return null;
+  if (tier === 80) return 'Immortal';
+  const star = tier % 10;
+  return `${base} ${star}`;
+}
+
+async function loadRank(accountId, el) {
+  if (!accountId) {
+    el.innerHTML = 'Ранг: <small>нет account_id</small>';
+    return;
+  }
+  try {
+    const res = await fetch(`https://api.opendota.com/api/players/${accountId}`);
+    if (!res.ok) throw new Error('bad status');
+    const data = await res.json();
+    const rank = rankName(data.rank_tier);
+    if (!rank) {
+      el.innerHTML = 'Ранг: <small>данные скрыты или не найдены</small>';
+    } else {
+      el.innerHTML = `${rank} <small>звание в Dota 2</small>`;
+    }
+  } catch (e) {
+    el.innerHTML = 'Ранг: <small>ошибка загрузки</small>';
+  }
+}
+
+friends.forEach((f, i) => {
+  const el = document.getElementById('rank-' + i);
+  if (el) loadRank(f.accountId, el);
+});
+
+// --- СИМВОЛ КОНОХИ (ЧЁТЧЕ) ---
+const konohaCanvas = document.getElementById('konoha');
+const kctx = konohaCanvas.getContext('2d');
+let W, H, cx, cy, R;
+let angle = 0;
+
+function resizeKonoha() {
+  W = konohaCanvas.width = window.innerWidth;
+  H = konohaCanvas.height = window.innerHeight;
+  cx = W / 2;
+  cy = H / 2;
+  R = Math.min(W, H) * 0.36;
+}
+resizeKonoha();
+window.addEventListener('resize', resizeKonoha);
+
+function drawKonoha() {
+  kctx.clearRect(0, 0, W, H);
+  kctx.save();
+  kctx.translate(cx, cy);
+  kctx.rotate(angle);
+
+  // внешний круг с градиентом
+  const grad = kctx.createRadialGradient(0, 0, R * 0.1, 0, 0, R);
+  grad.addColorStop(0, 'rgba(70, 220, 90, 0.95)');
+  grad.addColorStop(0.7, 'rgba(25, 140, 45, 0.9)');
+  grad.addColorStop(1, 'rgba(6, 55, 18, 0.85)');
+  kctx.fillStyle = grad;
+  kctx.beginPath();
+  kctx.arc(0, 0, R, 0, Math.PI * 2);
+  kctx.fill();
+
+  // чёткое тёмное кольцо
+  kctx.strokeStyle = '#021a06';
+  kctx.lineWidth = R * 0.07;
+  kctx.beginPath();
+  kctx.arc(0, 0, R, 0, Math.PI * 2);
+  kctx.stroke();
+
+  // внутренний круг
+  kctx.strokeStyle = 'rgba(200, 255, 200, 0.55)';
+  kctx.lineWidth = R * 0.025;
+  kctx.beginPath();
+  kctx.arc(0, 0, R * 0.66, 0, Math.PI * 2);
+  kctx.stroke();
+
+  // спираль-лист Конохи — чётче, с завитком
+  kctx.strokeStyle = 'rgba(235, 255, 235, 0.9)';
+  kctx.lineWidth = R * 0.055;
+  kctx.lineCap = 'round';
+  kctx.beginPath();
+  for (let t = 0; t <= Math.PI * 2.4; t += 0.04) {
+    const r = R * 0.10 + (R * 0.46) * (t / (Math.PI * 2.4));
+    const x = Math.cos(t) * r;
+    const y = Math.sin(t) * r;
+    if (t === 0) kctx.moveTo(x, y);
+    else kctx.lineTo(x, y);
+  }
+  kctx.stroke();
+
+  // хвостик листа от центра
+  kctx.beginPath();
+  kctx.moveTo(0, 0);
+  kctx.lineTo(-R * 0.28, R * 0.28);
+  kctx.stroke();
+
+  // маленькая точка в центре
+  kctx.fillStyle = 'rgba(235, 255, 235, 0.9)';
+  kctx.beginPath();
+  kctx.arc(0, 0, R * 0.04, 0, Math.PI * 2);
+  kctx.fill();
+
+  kctx.restore();
+
+  angle += 0.0025;
+  requestAnimationFrame(drawKonoha);
+}
+drawKonoha();
+
+// --- ПАДАЮЩИЕ ЛИСТЬЯ ---
+const leafCanvas = document.getElementById('leaves');
+const lctx = leafCanvas.getContext('2d');
+let lw, lh;
+let leaves = [];
+
+function resizeLeaves() {
+  lw = leafCanvas.width = window.innerWidth;
+  lh = leafCanvas.height = window.innerHeight;
+}
+resizeLeaves();
+window.addEventListener('resize', resizeLeaves);
+
+const LEAF_COLORS = ['#2ecc40', '#1a8a1a', '#66dd66', '#0d5a0d', '#ff9ec4'];
+
+function makeLeaf() {
+  return {
+    x: Math.random() * lw,
+    y: -20 - Math.random() * lh * 0.5,
+    size: 6 + Math.random() * 8,
+    speedY: 0.6 + Math.random() * 1.4,
+    speedX: -0.6 + Math.random() * 1.2,
+    rot: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.04,
+    sway: Math.random() * Math.PI * 2,
+    swaySpeed: 0.01 + Math.random() * 0.02,
+    color: LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)],
+    opacity: 0.5 + Math.random() * 0.4
+  };
+}
+
+for (let i = 0; i < 28; i++) leaves.push(makeLeaf());
+
+function drawLeaf(l) {
+  lctx.save();
+  lctx.translate(l.x, l.y);
+  lctx.rotate(l.rot);
+  lctx.globalAlpha = l.opacity;
+  lctx.fillStyle = l.color;
+  // форма листа: два полукруга
+  lctx.beginPath();
+  lctx.ellipse(0, 0, l.size, l.size * 0.45, 0, 0, Math.PI * 2);
+  lctx.fill();
+  // прожилка
+  lctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  lctx.lineWidth = 1;
+  lctx.beginPath();
+  lctx.moveTo(-l.size, 0);
+  lctx.lineTo(l.size, 0);
+  lctx.stroke();
+  lctx.restore();
+}
+
+function animateLeaves() {
+  lctx.clearRect(0, 0, lw, lh);
+  for (const l of leaves) {
+    l.y += l.speedY;
+    l.x += l.speedX + Math.sin(l.sway) * 0.6;
+    l.sway += l.swaySpeed;
+    l.rot += l.rotSpeed;
+    if (l.y > lh + 20) {
+      Object.assign(l, makeLeaf());
+      l.y = -20;
+    }
+    drawLeaf(l);
+  }
+  requestAnimationFrame(animateLeaves);
+}
+animateLeaves();
+</script>
+</body>
+</html>

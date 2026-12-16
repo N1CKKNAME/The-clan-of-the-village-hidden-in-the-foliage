@@ -6,6 +6,7 @@
 <title>The clan of the village hidden in the foliage</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M4 28 L14 18 L18 22 L28 4 L22 6 L12 16 L8 12 Z' fill='%23c8d8c8' stroke='%23021a06' stroke-width='1.5' stroke-linejoin='round'/></svg>") 4 28, auto; }
   body {
     background: #0a1a0a;
     color: #e0f0e0;
@@ -14,8 +15,10 @@
     padding: 30px 20px;
     overflow-x: hidden;
     position: relative;
+    transition: background 0.6s ease;
   }
-  /* фон: символ Конохи + листья */
+  a, button, .tab, .gallery img, .discord-link { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M4 28 L14 18 L18 22 L28 4 L22 6 L12 16 L8 12 Z' fill='%23ffd1e3' stroke='%23021a06' stroke-width='1.5' stroke-linejoin='round'/></svg>") 4 28, pointer; }
+
   #konoha {
     position: fixed;
     inset: 0;
@@ -23,14 +26,12 @@
     opacity: 0.22;
     pointer-events: none;
   }
-  /* падающие листья */
   #leaves {
     position: fixed;
     inset: 0;
     z-index: 1;
     pointer-events: none;
   }
-  /* деревья сакуры по бокам */
   .sakura-left, .sakura-right {
     position: fixed;
     bottom: 0;
@@ -42,6 +43,53 @@
   }
   .sakura-left { left: 0; }
   .sakura-right { right: 0; }
+
+  /* левый верхний счётчик */
+  .clan-count {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    z-index: 10;
+    padding: 8px 14px;
+    background: rgba(5, 20, 5, 0.85);
+    border: 1px solid #1a6a1a;
+    border-radius: 4px;
+    color: #66dd66;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    box-shadow: 0 0 20px rgba(26, 138, 26, 0.35);
+    backdrop-filter: blur(3px);
+  }
+  .clan-count b { color: #2ecc40; font-size: 16px; }
+
+  /* вертикальная бегущая строка справа */
+  .garden-strip {
+    position: fixed;
+    top: 0;
+    right: 10px;
+    z-index: 10;
+    height: 100vh;
+    overflow: hidden;
+    pointer-events: none;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 10px;
+    color: #2ecc40;
+    text-shadow: 0 0 12px #1a8a1a, 0 0 24px #0d5a0d;
+    opacity: 0.75;
+  }
+  .garden-strip span {
+    display: inline-block;
+    white-space: nowrap;
+    animation: gardenFlow 14s linear infinite;
+  }
+  @keyframes gardenFlow {
+    from { transform: translateY(-100%); }
+    to   { transform: translateY(100vh); }
+  }
 
   .content {
     position: relative;
@@ -81,7 +129,6 @@
     border: 1px solid #1a4a1a;
     border-radius: 4px;
     color: #80c080;
-    cursor: pointer;
     font-size: 16px;
     font-weight: 600;
     transition: all 0.2s;
@@ -173,7 +220,6 @@
     border-radius: 4px;
     border: 1px solid #1a4a1a;
     transition: transform 0.2s, box-shadow 0.2s;
-    cursor: pointer;
     filter: contrast(1.1) saturate(1.1);
   }
   .gallery img:hover {
@@ -193,19 +239,85 @@
     font-size: 12px;
     letter-spacing: 1px;
   }
+
+  /* футер с дискордом и музыкой */
+  .footer-bar {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    margin: 30px auto 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    background: rgba(5, 20, 5, 0.8);
+    border: 1px solid #1a4a1a;
+    border-radius: 6px;
+    backdrop-filter: blur(3px);
+  }
+  .discord-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #1a3a6a, #5865F2);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    border: 1px solid #5865F2;
+    box-shadow: 0 0 18px rgba(88, 101, 242, 0.45);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .discord-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 26px rgba(88, 101, 242, 0.75);
+  }
+  .music-btn {
+    padding: 8px 16px;
+    background: #0d2a0d;
+    border: 1px solid #2ecc40;
+    border-radius: 4px;
+    color: #66dd66;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .music-btn:hover {
+    background: #1a6a1a;
+    color: #fff;
+    box-shadow: 0 0 18px #1a8a1a;
+  }
+  .music-btn.playing {
+    background: linear-gradient(135deg, #1a6a1a, #2ecc40);
+    color: #fff;
+    box-shadow: 0 0 22px rgba(46, 204, 64, 0.7);
+  }
+
   @media (max-width: 700px) {
     .sakura-left, .sakura-right { opacity: 0.25; }
+    .garden-strip { font-size: 16px; right: 4px; }
+    .clan-count { font-size: 11px; padding: 6px 10px; top: 8px; left: 8px; }
   }
 </style>
 </head>
 <body>
 
-<!-- фон: символ Конохи -->
 <canvas id="konoha"></canvas>
-<!-- падающие листья -->
 <canvas id="leaves"></canvas>
 
-<!-- левое дерево сакуры -->
+<!-- счётчик клана -->
+<div class="clan-count">Людей в клане: <b id="clanCount">0</b></div>
+
+<!-- вертикальная бегущая строка -->
+<div class="garden-strip"><span>GARDEN</span></div>
+
+<!-- деревья сакуры -->
 <svg class="sakura-left" viewBox="0 0 400 900" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="barkL" x1="0" y1="0" x2="1" y2="1">
@@ -235,30 +347,21 @@
   <path d="M270 190 Q300 230 310 300" stroke="#3a1e0c" stroke-width="6" fill="none" stroke-linecap="round"/>
   <path d="M310 300 Q320 360 300 420" stroke="#3a1e0c" stroke-width="4" fill="none" stroke-linecap="round"/>
   <g fill="#c44a7a" opacity="0.75">
-    <circle cx="40" cy="200" r="70"/>
-    <circle cx="110" cy="150" r="85"/>
-    <circle cx="190" cy="170" r="80"/>
-    <circle cx="250" cy="210" r="72"/>
-    <circle cx="310" cy="160" r="60"/>
-    <circle cx="150" cy="90" r="65"/>
-    <circle cx="70" cy="100" r="58"/>
-    <circle cx="230" cy="110" r="62"/>
+    <circle cx="40" cy="200" r="70"/><circle cx="110" cy="150" r="85"/>
+    <circle cx="190" cy="170" r="80"/><circle cx="250" cy="210" r="72"/>
+    <circle cx="310" cy="160" r="60"/><circle cx="150" cy="90" r="65"/>
+    <circle cx="70" cy="100" r="58"/><circle cx="230" cy="110" r="62"/>
     <circle cx="340" cy="300" r="45"/>
   </g>
   <g fill="url(#bloomL)" opacity="0.9">
-    <circle cx="55" cy="180" r="50"/>
-    <circle cx="125" cy="130" r="58"/>
-    <circle cx="200" cy="150" r="55"/>
-    <circle cx="265" cy="190" r="48"/>
-    <circle cx="150" cy="75" r="42"/>
-    <circle cx="80" cy="85" r="38"/>
+    <circle cx="55" cy="180" r="50"/><circle cx="125" cy="130" r="58"/>
+    <circle cx="200" cy="150" r="55"/><circle cx="265" cy="190" r="48"/>
+    <circle cx="150" cy="75" r="42"/><circle cx="80" cy="85" r="38"/>
     <circle cx="240" cy="95" r="40"/>
   </g>
   <g fill="url(#bloomL2)" opacity="0.85">
-    <circle cx="70" cy="165" r="28"/>
-    <circle cx="140" cy="115" r="32"/>
-    <circle cx="210" cy="135" r="30"/>
-    <circle cx="275" cy="175" r="24"/>
+    <circle cx="70" cy="165" r="28"/><circle cx="140" cy="115" r="32"/>
+    <circle cx="210" cy="135" r="30"/><circle cx="275" cy="175" r="24"/>
     <circle cx="160" cy="60" r="20"/>
   </g>
   <g fill="#ff9ec4" opacity="0.85">
@@ -270,7 +373,6 @@
   </g>
 </svg>
 
-<!-- правое дерево сакуры -->
 <svg class="sakura-right" viewBox="0 0 400 900" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="barkR" x1="0" y1="0" x2="1" y2="1">
@@ -300,30 +402,21 @@
   <path d="M270 190 Q300 230 310 300" stroke="#3a1e0c" stroke-width="6" fill="none" stroke-linecap="round"/>
   <path d="M310 300 Q320 360 300 420" stroke="#3a1e0c" stroke-width="4" fill="none" stroke-linecap="round"/>
   <g fill="#c44a7a" opacity="0.75">
-    <circle cx="40" cy="200" r="70"/>
-    <circle cx="110" cy="150" r="85"/>
-    <circle cx="190" cy="170" r="80"/>
-    <circle cx="250" cy="210" r="72"/>
-    <circle cx="310" cy="160" r="60"/>
-    <circle cx="150" cy="90" r="65"/>
-    <circle cx="70" cy="100" r="58"/>
-    <circle cx="230" cy="110" r="62"/>
+    <circle cx="40" cy="200" r="70"/><circle cx="110" cy="150" r="85"/>
+    <circle cx="190" cy="170" r="80"/><circle cx="250" cy="210" r="72"/>
+    <circle cx="310" cy="160" r="60"/><circle cx="150" cy="90" r="65"/>
+    <circle cx="70" cy="100" r="58"/><circle cx="230" cy="110" r="62"/>
     <circle cx="340" cy="300" r="45"/>
   </g>
   <g fill="url(#bloomR)" opacity="0.9">
-    <circle cx="55" cy="180" r="50"/>
-    <circle cx="125" cy="130" r="58"/>
-    <circle cx="200" cy="150" r="55"/>
-    <circle cx="265" cy="190" r="48"/>
-    <circle cx="150" cy="75" r="42"/>
-    <circle cx="80" cy="85" r="38"/>
+    <circle cx="55" cy="180" r="50"/><circle cx="125" cy="130" r="58"/>
+    <circle cx="200" cy="150" r="55"/><circle cx="265" cy="190" r="48"/>
+    <circle cx="150" cy="75" r="42"/><circle cx="80" cy="85" r="38"/>
     <circle cx="240" cy="95" r="40"/>
   </g>
   <g fill="url(#bloomR2)" opacity="0.85">
-    <circle cx="70" cy="165" r="28"/>
-    <circle cx="140" cy="115" r="32"/>
-    <circle cx="210" cy="135" r="30"/>
-    <circle cx="275" cy="175" r="24"/>
+    <circle cx="70" cy="165" r="28"/><circle cx="140" cy="115" r="32"/>
+    <circle cx="210" cy="135" r="30"/><circle cx="275" cy="175" r="24"/>
     <circle cx="160" cy="60" r="20"/>
   </g>
   <g fill="#ff9ec4" opacity="0.85">
@@ -338,57 +431,75 @@
 <div class="content">
   <h1>The clan of the village hidden in the foliage</h1>
   <div class="subtitle">clan members</div>
-
   <div class="tabs" id="tabs"></div>
   <div id="panels"></div>
+
+  <div class="footer-bar">
+    <a class="discord-link" href="https://discord.gg/9rmzQH58" target="_blank" rel="noopener">Discord клана</a>
+    <button class="music-btn" id="musicBtn">▶ Музыка клана</button>
+  </div>
 </div>
+
+<!-- аудио-плейлист -->
+<audio id="musicA" preload="none" src="track1.mp3"></audio>
+<audio id="musicB" preload="none" src="track2.mp3"></audio>
 
 <script>
 // --- ДАННЫЕ О ДРУЗЬЯХ ---
+// shade — оттенок зелёного фона при открытии вкладки
 const friends = [
   {
     name: "SADOVNIK",
     tag: "SAD SADOVNIK",
     bio: "HUESOS",
     photos: ["ruslan1.png.png"],
-    accountId: null
+    accountId: null,
+    shade: "#0a1a0a"
   },
   {
     name: "ARTEM UCHIHA",
     tag: "ITACHI",
     bio: "MISTER A",
     photos: ["artem1.jpg.jpg", "artem2.jpg.jpg"],
-    accountId: 1203086664
+    accountId: 1203086664,
+    shade: "#06120a"
   },
   {
     name: "MS_DOZDIK",
     tag: "ms_dozdik",
     bio: "io",
     photos: ["nazar1.png.png"],
-    accountId: 1397562251
+    accountId: 1397562251,
+    shade: "#0e220e"
   },
   {
     name: "ZEKAHUB",
     tag: "Z",
     bio: "МРАЧНЫЙ ТИП, ЛЮБИТ ПАРКУР",
     photos: ["dima1.png.png"],
-    accountId: null
-  }, 
+    accountId: null,
+    shade: "#081a12"
+  },
   {
     name: "LOOKAG#45",
     tag: "лукаг#45",
     bio: "ложусь в 10, по праздникам в 11",
     photos: ["maxim1.png.png"],
-    accountId: 323833114
+    accountId: 323833114,
+    shade: "#0c240c"
   },
   {
     name: "УЁБАК ИЛЬЯ",
     tag: "СЕЛО",
     bio: "ЕГО МАТЬ ЕБАЛ ВЕСЬ МИР",
     photos: ["ilya1.png.png"],
-    accountId: null
+    accountId: null,
+    shade: "#122a12"
   },
 ];
+
+// --- СЧЁТЧИК КЛАНА ---
+document.getElementById('clanCount').textContent = friends.length;
 
 // --- РЕНДЕР ВКЛАДОК ---
 const tabsEl = document.getElementById('tabs');
@@ -427,6 +538,9 @@ function selectTab(index) {
   document.querySelectorAll('.panel').forEach((p, i) => {
     p.classList.toggle('active', i === index);
   });
+  // смена фона под вкладку
+  const shade = friends[index].shade || '#0a1a0a';
+  document.body.style.background = shade;
   history.replaceState(null, '', '#friend-' + index);
 }
 
@@ -479,7 +593,7 @@ friends.forEach((f, i) => {
   if (el) loadRank(f.accountId, el);
 });
 
-// --- СИМВОЛ КОНОХИ (ЧЁТЧЕ) ---
+// --- СИМВОЛ КОНОХИ ---
 const konohaCanvas = document.getElementById('konoha');
 const kctx = konohaCanvas.getContext('2d');
 let W, H, cx, cy, R;
@@ -619,6 +733,45 @@ function animateLeaves() {
   requestAnimationFrame(animateLeaves);
 }
 animateLeaves();
+
+// --- МУЗЫКА: 2 ТРЕКА ЗАЦИКЛЕННО ---
+const TRACKS = ['track1.mp3', 'track2.mp3'];
+const musicBtn = document.getElementById('musicBtn');
+let trackIndex = 0;
+let musicOn = false;
+let currentAudio = null;
+
+function playTrack(i) {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.onended = null;
+  }
+  trackIndex = i;
+  currentAudio = new Audio(TRACKS[trackIndex]);
+  currentAudio.loop = false;
+  currentAudio.volume = 0.5;
+  currentAudio.onended = () => playTrack((trackIndex + 1) % TRACKS.length);
+  currentAudio.play().catch(() => {
+    musicBtn.textContent = '▶ Музыка клана';
+    musicBtn.classList.remove('playing');
+    musicOn = false;
+  });
+}
+
+musicBtn.addEventListener('click', () => {
+  if (!musicOn) {
+    musicOn = true;
+    musicBtn.textContent = '⏸ Пауза';
+    musicBtn.classList.add('playing');
+    if (!currentAudio) playTrack(0);
+    else currentAudio.play().catch(() => {});
+  } else {
+    musicOn = false;
+    musicBtn.textContent = '▶ Музыка клана';
+    musicBtn.classList.remove('playing');
+    if (currentAudio) currentAudio.pause();
+  }
+});
 </script>
 </body>
 </html>
